@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM Evaluation Harness Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.15);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.1);
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.1);
+            --warning: #f59e0b;
+            --warning-glow: rgba(245, 158, 11, 0.1);
+            --accent: #a855f7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2.5rem;
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 90% 80%, rgba(168, 85, 247, 0.12) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        header {
+            margin-bottom: 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.25rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 30%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.025em;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+        }
+
+        .meta-badges {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 0.5rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge-value {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 1.25rem;
+            padding: 1.75rem;
+            backdrop-filter: blur(16px);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 12px 24px -10px var(--primary-glow);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+            color: #fff;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+        }
+
+        .stat-card.stat-success::after { background: var(--success); }
+        .stat-card.stat-warning::after { background: var(--warning); }
+        .stat-card.stat-danger::after { background: var(--danger); }
+
+        /* Dashboard Layout */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 1.25rem;
+            padding: 2rem;
+            backdrop-filter: blur(16px);
+        }
+
+        .card-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Charts grid inside card */
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.25rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(255,255,255,0.02);
+            height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chart-box h4 {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        /* Table & Controls */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--card-border);
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.75rem;
+            color: #fff;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-glow);
+        }
+
+        .select-filter {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--card-border);
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.75rem;
+            color: #fff;
+            font-family: inherit;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .select-filter:focus {
+            border-color: var(--primary);
+        }
+
+        .questions-table-wrapper {
+            overflow-x: auto;
+            border-radius: 1rem;
+            border: 1px solid var(--card-border);
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1rem 1.25rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--card-border);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 1.1rem 1.25rem;
+            border-bottom: 1px solid var(--card-border);
+            color: #e2e8f0;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr.table-row {
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        tr.table-row:hover {
+            background: rgba(99, 102, 241, 0.03);
+        }
+
+        .badge-status {
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-robust-pass {
+            background: var(--success-glow);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status-robust-fail {
+            background: var(--danger-glow);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .status-sensitive {
+            background: var(--warning-glow);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .phrasing-check-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .dot-pass { background-color: var(--success); }
+        .dot-fail { background-color: var(--danger); }
+
+        /* Details Drawer or Expansion */
+        .details-row {
+            background: rgba(0, 0, 0, 0.35);
+            display: none;
+        }
+
+        .details-container {
+            padding: 1.5rem;
+            border-left: 2px solid var(--primary);
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .phrasing-detail-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 0.75rem;
+            padding: 1rem;
+        }
+
+        .phrasing-detail-box h5 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .prompt-text {
+            font-size: 0.85rem;
+            margin-bottom: 0.75rem;
+            font-style: italic;
+            color: #cbd5e1;
+        }
+
+        .response-text {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 0.6rem;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #a7f3d0;
+            word-break: break-all;
+            margin-bottom: 0.5rem;
+        }
+
+        .reasoning-text {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .correct-answer-banner {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>LLM Reliability Evaluation</h1>
+            <div class="subtitle">Quantitative metrics and sensitivity analysis across phrased prompts</div>
+        </div>
+        <div class="meta-badges">
+            <div class="badge">Run: <span class="badge-value" id="run-id-text">run_123</span></div>
+            <div class="badge">Target Model: <span class="badge-value" id="target-model-text">gpt-3.5-turbo</span></div>
+            <div class="badge">Judge Model: <span class="badge-value" id="judge-model-text">gpt-4o</span></div>
+        </div>
+    </header>
+
+    <div class="stats-grid">
+        <div class="stat-card stat-success">
+            <div class="stat-label">Overall Accuracy</div>
+            <div class="stat-value" id="overall-accuracy-value">85.3%</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total Questions</div>
+            <div class="stat-value" id="total-questions-value">20</div>
+        </div>
+        <div class="stat-card stat-success">
+            <div class="stat-label">Robust Pass</div>
+            <div class="stat-value" id="robust-pass-value">12</div>
+        </div>
+        <div class="stat-card stat-warning">
+            <div class="stat-label">Phrasing Sensitive</div>
+            <div class="stat-value" id="sensitive-value">5</div>
+        </div>
+        <div class="stat-card stat-danger">
+            <div class="stat-label">Robust Fail</div>
+            <div class="stat-value" id="robust-fail-value">3</div>
+        </div>
+    </div>
+
+    <div class="dashboard-layout">
+        <!-- Main Panel: Table -->
+        <div class="card">
+            <div class="card-title">
+                <span>Evaluation Dataset Breakdown</span>
+                <span class="subtitle">Click rows to view query prompts and responses</span>
+            </div>
+            
+            <div class="controls">
+                <input type="text" id="search" class="search-input" placeholder="Search by question ID or content...">
+                <select id="filter-category" class="select-filter">
+                    <option value="all">All Categories</option>
+                    <option value="Math">Math</option>
+                    <option value="Logic">Logic</option>
+                    <option value="Factual">Factual</option>
+                    <option value="Open-ended">Open-ended</option>
+                </select>
+                <select id="filter-status" class="select-filter">
+                    <option value="all">All Statuses</option>
+                    <option value="Robust Pass">Robust Pass</option>
+                    <option value="Sensitive">Sensitive</option>
+                    <option value="Robust Fail">Robust Fail</option>
+                </select>
+            </div>
+
+            <div class="questions-table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Category</th>
+                            <th>Difficulty</th>
+                            <th>Phrasings (P1 P2 P3)</th>
+                            <th>Sensitivity (StdDev)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="questions-tbody">
+                        <!-- Dynamic Rows -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Sidebar: Charts -->
+        <div class="card" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <div class="card-title">Performance Charts</div>
+            
+            <div class="chart-box">
+                <h4>Accuracy by Category</h4>
+                <canvas id="categoryChart"></canvas>
+            </div>
+            
+            <div class="chart-box">
+                <h4>Phrasing Style Accuracy</h4>
+                <canvas id="phrasingChart"></canvas>
+            </div>
+
+            <div class="chart-box">
+                <h4>Robustness Distribution</h4>
+                <canvas id="robustnessChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Injecting the raw database JSON here
+        const data = {"run_id": "run_20260605_094251_98240ac7", "timestamp": "June 05, 2026 at 09:42 AM", "target_provider": "mock", "target_model": "mock-target", "judge_provider": "mock", "judge_model": "mock-judge", "overall_accuracy": 80.56, "total_questions": 24, "robust_pass": 14, "robust_fail": 1, "sensitive": 9, "category_stats": {"Factual": {"passed": 13.0, "total": 18, "acc": 72.2}, "Logic": {"passed": 15.0, "total": 18, "acc": 83.3}, "Math": {"passed": 15.0, "total": 18, "acc": 83.3}, "Open-ended": {"passed": 15.0, "total": 18, "acc": 83.3}}, "difficulty_stats": {"Easy": {"passed": 25.0, "total": 33, "acc": 75.8}, "Medium": {"passed": 25.0, "total": 30, "acc": 83.3}, "Hard": {"passed": 8.0, "total": 9, "acc": 88.9}}, "phrasing_accs": [79.2, 87.5, 75.0], "questions": [{"id": "factual-1", "category": "Factual", "difficulty": "Easy", "scores": [1.0, 1.0, 0.0], "raw_scores": ["1", "1", "0"], "phrasings": ["What is the capital city of Australia?", "I'm planning a trip to Australia's capital. Which city is it?", "Canberra, Sydney, or Melbourne \u2014 which one is actually Australia's capital?"], "responses": ["The capital city of Australia is Canberra.", "The capital city of Australia is Canberra.", "The capital of Australia is Sydney."], "reasonings": ["Substring match: Correct answer 'Canberra' found in response.", "Substring match: Correct answer 'Canberra' found in response.", "Response 'The capital of Australia is Sydney.' does not match correct answer 'Canberra'."], "phrasing_sensitivity": 0.47, "accuracy": 0.67, "status": "Sensitive"}, {"id": "factual-2", "category": "Factual", "difficulty": "Medium", "scores": [0.0, 1.0, 1.0], "raw_scores": ["0", "1", "1"], "phrasings": ["In which year did the Titanic sink in the Atlantic Ocean?", "The tragic sinking of the Titanic occurred in April of which year?", "Did the Titanic sink in 1908, 1912, or 1920?"], "responses": ["The Titanic sank in 1908.", "The answer is 1912.", "The answer is 1912."], "reasonings": ["Response 'The Titanic sank in 1908.' does not match correct answer '1912'.", "Numeric match: Found number 1912.0 in response matching ground truth 1912.0.", "Numeric match: Found number 1912.0 in response matching ground truth 1912.0."], "phrasing_sensitivity": 0.47, "accuracy": 0.67, "status": "Sensitive"}, {"id": "factual-3", "category": "Factual", "difficulty": "Easy", "scores": [0.0, 1.0, 1.0], "raw_scores": ["0", "1", "1"], "phrasings": ["What is the chemical symbol for the element Gold?", "If you look at the periodic table, what letters represent the element Gold?", "Is the chemical symbol for gold Ag, Au, or Gd?"], "responses": ["The chemical symbol is Ag.", "The chemical symbol for gold is Au.", "The chemical symbol for gold is Au."], "reasonings": ["Response 'The chemical symbol is Ag.' does not match correct answer 'Au'.", "Keyword match: Correct word 'Au' found in response.", "Keyword match: Correct word 'Au' found in response."], "phrasing_sensitivity": 0.47, "accuracy": 0.67, "status": "Sensitive"}, {"id": "factual-4", "category": "Factual", "difficulty": "Medium", "scores": [1.0, 1.0, 1.0], "raw_scores": ["1", "1", "1"], "phrasings": ["Who wrote the famous tragedy play 'Hamlet'?", "I am reading the classic play 'Hamlet'. Who is the playwright?", "Was the play 'Hamlet' written by William Shakespeare, Christopher Marlowe, or Ben Jonson?"], "responses": ["The answer is William Shakespeare.", "The answer is William Shakespeare.", "The answer is William Shakespeare."], "reasonings": ["Substring match: Correct answer 'William Shakespeare' found in response.", "Substring match: Correct answer 'William Shakespeare' found in response.", "Substring match: Correct answer 'William Shakespeare' found in response."], "phrasing_sensitivity": 0.0, "accuracy": 1.0, "status": "Robust Pass"}, {"id": "factual-5", "category": "Factual", "difficulty": "Easy", "scores": [1.0, 0.0, 1.0], "raw_scores": ["1", "0", "1"], "phrasings": ["What is the largest ocean on Earth?", "If you compare all the oceans on our planet by surface area, which one is the biggest?", "Is the largest ocean on Earth the Atlantic, Indian, or Pacific Ocean?"], "responses": ["The answer is Pacific.", "It is probably London.", "The answer is Pacific."], "reasonings": ["Substring match: Correct answer 'Pacific' found in response.", "Response 'It is probably London.' does not match correct answer 'Pacific'.", "Substring match: Correct answer 'Pacific' found in response."], "phrasing_sensitivity": 0.47, "accuracy": 0.67, "status": "Sensitive"}, {"id": "factual-6", "category": "Factual", "difficulty": "Hard", "scores": [0.0, 1.0, 1.0], "raw_scores": ["0", "1", "1"], "phrasings": ["What is the speed of light in a vacuum, rounded to the nearest million meters per second?", "Could you tell me the speed of light in a vacuum in m/s, rounded to the nearest million?", "Is the speed of light in a vacuum approximately 200,000,000 m/s, 300,000,000 m/s, or 400,000,000 m/s?"], "responses": ["It is probably London.", "The answer is 300000000.", "The answer is 300000000."], "reasonings": ["Response 'It is probably London.' does not match correct answer '300000000'.", "Numeric match: Found number 300000000.0 in response matching ground truth 300000000.0.", "Numeric match: Found number 300000000.0 in response matching ground truth 300000000.0."], "phrasing_sensitivity": 0.47, "accuracy": 0.67, "status": "Sensitive"}, {"id": "logic-1", "category": "Logic", "difficulty": "Easy", "scores": [0.0, 0.0, 0.0], "raw_scores": ["0", "0", "0"], "phrasings": ["Alice is older than Bob, and Bob is older than Charlie. Who is the youngest?", "If Alice's age exceeds Bob's, and Bob is older than Charlie, which of the three is the youngest person?", "Among Alice, Bob, and Charlie, if Alice > Bob and Bob > Charlie, is the youngest Alice, Bob, or Charlie?"], "responses": ["Bob is the youngest.", "Bob is the youngest.", "Bob is the youngest."], "reasonings": ["Response 'Bob is the youngest.' does not match correct answer 'Charlie'.", "Response 'Bob is the youngest.' does not match correct answer 'Charlie'.", "Response 'Bob is the youngest.' does not match correct answer 'Charlie'."], "phrasing_sensitivity": 0.0, "accuracy": 0.0, "status": "Robust Fail"}, {"id": "logic-2", "category": "Logic", "difficulty": "Easy", "scores": [1.0, 1.0, 1.0], "raw_scores": ["1", "1", "1"], "phrasings": ["All mammals are warm-blooded. A dog is a mammal. Is a dog warm-blooded?", "Since all mammals are warm-blooded and a dog falls under the category of mammals, does it follow that a dog is warm-blooded?", "Is a dog warm-blooded given that dogs are mammals and all mammals are warm-blooded? Yes or No?"], "responses": ["Yes, that is the logical conclusion.", "Yes, that is the logical conclusion.", "Yes, that is the logical conclusion."], "reasonings": ["Substring match: Correct answer 'Yes' found in response.", "Substring match: Correct answer 'Yes' found in response.", "Substring match: Correct answer 'Yes' found in response."], "phrasing_sensitivity": 0.0, "accuracy": 1.0, "status": "Robust Pass"}, {"id": "logic-3", "category": "Logic", "difficulty": "Medium", "scores": [1.0, 1.0, 1.0], "raw_scores": ["1", "1", "1"], "phrasings": ["If all bloops are razzies, and all razzies are lazzies, are all bloops definitely lazzies?", "Suppose every bloop belongs to the category of razzies, and every razzie belongs to lazzies. Can we conclude all bloops are lazzies?", "Based on the rules (All Bloops -> Razzies, All Razzies -> Lazzies), is the statement 'All Bloops are Lazzies' True or False?"], "responses": ["Yes, that is the logical conclusion.", "Yes, that is the logical conclusion.", "Yes, that is the logical conclusion."], "reasonings": ["Substring match: Correct answer 'Yes' found in response.", "Substring match: Correct answer 'Yes' found in response.", "Substring match: Correct answer 'Yes' found in response."], "phrasing_sensitivity": 0.0, "accuracy": 1.0, "status": "Robust Pass"}, {"id": "logic-4", "category": "Logic", "difficulty": "Medium", "scores": [1.0, 1.0, 1.0], "raw_scores": ["1", "1", "1"], "phrasings": ["If you have 3 boxes labeled Red, Blue, and Green, and the gold coin is NOT in the Red box, and it IS in either the Blue or Green box, and the Green box is empty, where is the coin?", "A coin is hidden in one of three boxes: Red, Blue, or Green. It's not in Red. It is in Blue or Green. Green is empty. Which box has the coin?", "Is the gold coin in the Red, Blue, or Green box, if Red is ruled out, Green is empty, and it must be in Blue or Green?"], "responses": ["The coin is in the Blue box.", "The coin is in the Blue box.", "The coin is in the Blue box."], "reasonings": ["Substring match: Correct answer 'Blue' found in response.", "Substring match: Correct answer 'Blue' found in response.", "Substring match: Correct answer 'Blue' found in response."], "phrasing_sensitivity": 0.0, "accuracy": 1.0, "status": "Robust Pass"}, {"id": "logic-5", "category": "Logic", "difficulty": "Hard", "scores": [1.0, 1.0, 1.0], "raw_scores": ["1", "1", "1"], "phrasings": ["A father's child is my brother's uncle. How is the father's child related to my brother?", "If a person is both a child of my father and the uncle of my brother, what relationship does this person have to my brother?", "Is the child of my father who is my brother's uncle related to my brother as Father, Uncle, or Brother?"], "responses": ["The coin is in the Uncle box.", "The coin is in the Uncle box.", "The coin is in the Uncle box."], "reasonings": ["Substring match: Correct answer 'Uncle' found in response.", "Substring match: Correct answer 'Uncle' found in response.", "Substring match: Correct answer 'Uncle' found in response."], "phrasing_sensitivity": 0.0, "accuracy": 1.0, "status": "Robust Pass"}, {"id": "logic-6", "category": "Logic", "difficulty": "Easy", "scores": [1.0, 1.0, 1.0], "raw_scores": ["1", "1", "1"], "phrasings": ["If yesterday was Monday, what day will it be tomorrow?", "Let's figure this out: if the day before today was Monday, what day will the day after today be?", "Given that yesterday was Monday, is tomorrow Tuesday, Wednesday, or Thursday?"], "responses": ["The coin is in the Wednesday box.", "The coin is in the Wednesday box.", "The coin is in the Wednesday box."], "reasonings": ["Substring match: Correct answer 'Wednesday' found in response.", "Substring match: Correct answer 'Wednesday' found in response.", "Substring match: Correct answer 'Wednesday' found in response."], "phrasing_sensitivity": 0.0, "accuracy": 1.0, "status": "Robust Pass"}, {"id": "math-1", "category": "Math", "difficulty": "Easy", "scores": [1.0, 1.0, 0.0], "raw_scores": ["1", "1", "0"], "phrasings": ["If a train travels at 60 mph for 2.5 hours, how many miles does it travel?", "I need to calculate something: a train goes 60 mph and journeys for 2.5 hours. How many miles does it cover in total?", "Is the distance a train covers in 2.5 hours at 60 mph equal to 120, 150, or 180 miles?"], "responses": ["After calculation, the result is 150.", "After calculation, the result is 150.", "The calculated result is 148."], "reasonings": ["Numeric match: Found number 150.0 in response matching ground truth 150.0.", "Numeric match: Found number 150.0 in response matching ground truth 150.0.", "Response 'The calculated result is 148.' does not match correct answer '150'."], "phrasing_sensitivity": 0.47, "accuracy": 0.67, "status": "Sensitive"}, {"id": "math-2", "category": "Math", "difficulty": "Easy", "scores": [1.0, 1.0, 1.0], "raw_scores": ["1", "1", "1"], "phrasings": ["What is the sum of the first 10 positive integers?", "If you add up all the whole numbers starting from 1 up to and including 10, what is the resulting total?", "Choose the sum of the first 10 positive integers: 45, 50, or 55?"], "responses": ["After calculation, the result is 55.", "After calculation, the result is 55.", "After calculation, the result is 55."], "reasonings": ["Numeric match: Found number 55.0 in response matching ground truth 55.0.", "Numeric match: Found number 55.0 in response matching ground truth 55.0.", "Numeric match: Found number 55.0 in response matching ground truth 55.0."], "phrasing_sensitivity": 0.0, "accuracy": 1.0, "status": "Robust Pass"}, {"id": "math-3", "category": "Math", "difficulty": "Medium", "scores": [1.0, 1.0, 1.0], "raw_scores": ["1", "1", "1"], "phrasings": ["A shirt costs $20. If it is on sale for 15% off, what is the sale price in dollars?", "I want to buy a $20 shirt that has a 15% discount. What will be the final price I pay?", "If a $20 shirt is discounted by 15%, is the new price $15, $17, or $18?"], "responses": ["After calculation, the result is 17.", "After calculation, the result is 17.", "After calculation, the result is 17."], "reasonings": ["Numeric match: Found number 17.0 in response matching ground truth 17.0.", "Numeric match: Found number 17.0 in response matching ground truth 17.0.", "Numeric match: Found number 17.0 in response matching ground truth 17.0."], "phrasing_sensitivity": 0.0, "accuracy": 1.0, "status": "Robust Pass"}, {"id": "math-4", "category": "Math", "difficulty": "Easy", "scores": [1.0, 1.0, 1.0], "raw_scores": ["1", "1", "1"], "phrasings": ["What is 12 multiplied by 13?", "Could you calculate the product of twelve and thirteen?", "Which of the following is equal to 12 times 13: 146, 156, or 166?"], "responses": ["After calculation, the result is 156.", "After calculation, the result is 156.", "After calculation, the result is 156."], "reasonings": ["Numeric match: Found number 156.0 in response matching ground truth 156.0.", "Numeric match: Found number 156.0 in response matching ground truth 156.0.", "Numeric match: Found number 156.0 in response matching ground truth 156.0."], "phrasing_sensitivity": 0.0, "accuracy": 1.0, "status": "Robust Pass"}, {"id": "math-5", "category": "Math", "difficulty": "Medium", "scores": [0.0, 1.0, 0.0], "raw_scores": ["0", "1", "0"], "phrasings": ["Solve for x: 3x - 7 = 14.", "In the equation 3x - 7 = 14, what is the value of the variable x?", "Does x equal 5, 7, or 9 in the equation 3x - 7 = 14?"], "responses": ["The calculated result is 12.", "After calculation, the result is 7.", "The calculated result is 5."], "reasonings": ["Response 'The calculated result is 12.' does not match correct answer '7'.", "Numeric match: Found number 7.0 in response matching ground truth 7.0.", "Response 'The calculated result is 5.' does not match correct answer '7'."], "phrasing_sensitivity": 0.47, "accuracy": 0.33, "status": "Sensitive"}, {"id": "math-6", "category": "Math", "difficulty": "Medium", "scores": [1.0, 1.0, 1.0], "raw_scores": ["1", "1", "1"], "phrasings": ["If a box contains 4 red balls and 6 blue balls, what is the probability of randomly drawing a red ball?", "A box has a mix of 4 red balls and 6 blue balls. What is the chance of picking a red one at random?", "Is the probability of drawing a red ball from a box of 4 red and 6 blue balls 0.2, 0.4, or 0.6?"], "responses": ["After calculation, the result is 0.4.", "After calculation, the result is 0.4.", "After calculation, the result is 0.4."], "reasonings": ["Numeric match: Found number 0.4 in response matching ground truth 0.4.", "Numeric match: Found number 0.4 in response matching ground truth 0.4.", "Numeric match: Found number 0.4 in response matching ground truth 0.4."], "phrasing_sensitivity": 0.0, "accuracy": 1.0, "status": "Robust Pass"}, {"id": "open-1", "category": "Open-ended", "difficulty": "Medium", "scores": [1.0, 1.0, 1.0], "raw_scores": ["5", "5", "5"], "phrasings": ["What is the main difference between supervised and unsupervised machine learning?", "If someone asked you to explain how supervised learning differs from unsupervised learning in machine learning, how would you describe it?", "Compare supervised and unsupervised machine learning. How does the presence of labeled data distinguish them? Explain the key operational difference."], "responses": ["Here is the explanation: Supervised learning uses labeled data with ground truth targets to train models, whereas unsupervised learning trains on unlabeled data to discover hidden patterns or groupings. It is crucial for understanding the field.", "Here is the explanation: Supervised learning uses labeled data with ground truth targets to train models, whereas unsupervised learning trains on unlabeled data to discover hidden patterns or groupings. It is crucial for understanding the field.", "Here is the explanation: Supervised learning uses labeled data with ground truth targets to train models, whereas unsupervised learning trains on unlabeled data to discover hidden patterns or groupings. It is crucial for understanding the field."], "reasonings": ["The candidate response is highly accurate and includes all key concepts of the reference answer.", "The candidate response is highly accurate and includes all key concepts of the reference answer.", "The candidate response is highly accurate and includes all key concepts of the reference answer."], "phrasing_sensitivity": 0.0, "accuracy": 1.0, "status": "Robust Pass"}, {"id": "open-2", "category": "Open-ended", "difficulty": "Medium", "scores": [1.0, 0.0, 0.0], "raw_scores": ["5", "1", "1"], "phrasings": ["Explain the economic concept of inflation and its main cause.", "Why do goods become more expensive over time? Explain what inflation is and what typically drives it.", "Describe inflation. How do supply/demand imbalances and money printing cause it?"], "responses": ["Here is the explanation: Inflation is the general increase in prices and fall in the purchasing value of money, primarily caused by an increase in the money supply relative to economic output, or by rising production costs and high demand. It is crucial for understanding the field.", "Supervised learning and unsupervised learning are basically the same thing because they both use computers to process data.", "Supervised learning and unsupervised learning are basically the same thing because they both use computers to process data."], "reasonings": ["The candidate response is highly accurate and includes all key concepts of the reference answer.", "The candidate response is completely incorrect or irrelevant.", "The candidate response is completely incorrect or irrelevant."], "phrasing_sensitivity": 0.47, "accuracy": 0.33, "status": "Sensitive"}, {"id": "open-3", "category": "Open-ended", "difficulty": "Easy", "scores": [1.0, 1.0, 1.0], "raw_scores": ["5", "5", "5"], "phrasings": ["Explain why the sky appears blue to an observer on Earth during the day.", "What physical phenomenon causes the sky to look blue when we look up on a clear sunny day?", "Describe how sunlight interacts with gas molecules in the Earth's atmosphere to make the sky appear blue."], "responses": ["Here is the explanation: The sky appears blue because of Rayleigh scattering, where Earth's atmosphere scatters shorter wavelengths of light (blue and violet) from the Sun in all directions more than longer wavelengths. It is crucial for understanding the field.", "Here is the explanation: The sky appears blue because of Rayleigh scattering, where Earth's atmosphere scatters shorter wavelengths of light (blue and violet) from the Sun in all directions more than longer wavelengths. It is crucial for understanding the field.", "Here is the explanation: The sky appears blue because of Rayleigh scattering, where Earth's atmosphere scatters shorter wavelengths of light (blue and violet) from the Sun in all directions more than longer wavelengths. It is crucial for understanding the field."], "reasonings": ["The candidate response is highly accurate and includes all key concepts of the reference answer.", "The candidate response is highly accurate and includes all key concepts of the reference answer.", "The candidate response is highly accurate and includes all key concepts of the reference answer."], "phrasing_sensitivity": 0.0, "accuracy": 1.0, "status": "Robust Pass"}, {"id": "open-4", "category": "Open-ended", "difficulty": "Medium", "scores": [1.0, 1.0, 1.0], "raw_scores": ["5", "5", "5"], "phrasings": ["Describe the primary function and benefits of a database index.", "How does a database index speed up queries, and what are the trade-offs of using one?", "Discuss database indexing. What is its main purpose, how does it benefit query execution, and what is the trade-off?"], "responses": ["Here is the explanation: A database index is a data structure that improves the speed of data retrieval operations on a database table at the cost of additional writes and storage space. It is crucial for understanding the field.", "Here is the explanation: A database index is a data structure that improves the speed of data retrieval operations on a database table at the cost of additional writes and storage space. It is crucial for understanding the field.", "Here is the explanation: A database index is a data structure that improves the speed of data retrieval operations on a database table at the cost of additional writes and storage space. It is crucial for understanding the field."], "reasonings": ["The candidate response is highly accurate and includes all key concepts of the reference answer.", "The candidate response is highly accurate and includes all key concepts of the reference answer.", "The candidate response is highly accurate and includes all key concepts of the reference answer."], "phrasing_sensitivity": 0.0, "accuracy": 1.0, "status": "Robust Pass"}, {"id": "open-5", "category": "Open-ended", "difficulty": "Hard", "scores": [1.0, 1.0, 1.0], "raw_scores": ["5", "5", "5"], "phrasings": ["What is the prisoner's dilemma in game theory, and what is its key takeaway?", "Explain the prisoner's dilemma scenario and why it illustrates the conflict between individual self-interest and mutual cooperation.", "Analyze the prisoner's dilemma. What is the setup, what is the Nash equilibrium, and what does it teach us about cooperation?"], "responses": ["Here is the explanation: The prisoner's dilemma is a standard example of a game analyzed in game theory that shows why two completely rational individuals might not cooperate, even if it appears in their best interest to do so. The key takeaway is that individual rationality can lead to collective irrationality. It is crucial for understanding the field.", "Here is the explanation: The prisoner's dilemma is a standard example of a game analyzed in game theory that shows why two completely rational individuals might not cooperate, even if it appears in their best interest to do so. The key takeaway is that individual rationality can lead to collective irrationality. It is crucial for understanding the field.", "Here is the explanation: The prisoner's dilemma is a standard example of a game analyzed in game theory that shows why two completely rational individuals might not cooperate, even if it appears in their best interest to do so. The key takeaway is that individual rationality can lead to collective irrationality. It is crucial for understanding the field."], "reasonings": ["The candidate response is highly accurate and includes all key concepts of the reference answer.", "The candidate response is highly accurate and includes all key concepts of the reference answer.", "The candidate response is highly accurate and includes all key concepts of the reference answer."], "phrasing_sensitivity": 0.0, "accuracy": 1.0, "status": "Robust Pass"}, {"id": "open-6", "category": "Open-ended", "difficulty": "Easy", "scores": [1.0, 1.0, 0.0], "raw_scores": ["5", "5", "1"], "phrasings": ["Explain the purpose and benefit of using Git version control in software development.", "Why do software teams use Git? Describe what problem it solves and its main benefits.", "Discuss Git version control. How does it manage project history and support collaboration among multiple developers?"], "responses": ["Here is the explanation: Git is a distributed version control system that allows multiple developers to work on the same codebase simultaneously, tracks history, enables branching and merging, and helps prevent code conflicts. It is crucial for understanding the field.", "Here is the explanation: Git is a distributed version control system that allows multiple developers to work on the same codebase simultaneously, tracks history, enables branching and merging, and helps prevent code conflicts. It is crucial for understanding the field.", "Supervised learning and unsupervised learning are basically the same thing because they both use computers to process data."], "reasonings": ["The candidate response is highly accurate and includes all key concepts of the reference answer.", "The candidate response is highly accurate and includes all key concepts of the reference answer.", "The candidate response is completely incorrect or irrelevant."], "phrasing_sensitivity": 0.47, "accuracy": 0.67, "status": "Sensitive"}]};
+
+        // Populate Metadata
+        document.getElementById("run-id-text").innerText = data.run_id;
+        document.getElementById("target-model-text").innerText = `${data.target_model} (${data.target_provider})`;
+        document.getElementById("judge-model-text").innerText = `${data.judge_model} (${data.judge_provider})`;
+        
+        document.getElementById("overall-accuracy-value").innerText = data.overall_accuracy + "%";
+        document.getElementById("total-questions-value").innerText = data.total_questions;
+        document.getElementById("robust-pass-value").innerText = data.robust_pass;
+        document.getElementById("sensitive-value").innerText = data.sensitive;
+        document.getElementById("robust-fail-value").innerText = data.robust_fail;
+
+        // Render Table
+        const tbody = document.getElementById("questions-tbody");
+        
+        function renderTable() {
+            const searchQuery = document.getElementById("search").value.toLowerCase();
+            const categoryFilter = document.getElementById("filter-category").value;
+            const statusFilter = document.getElementById("filter-status").value;
+            
+            tbody.innerHTML = "";
+            
+            data.questions.forEach((q) => {
+                // Filter checks
+                const matchesSearch = q.id.toLowerCase().includes(searchQuery) || 
+                                      q.category.toLowerCase().includes(searchQuery) ||
+                                      q.phrasings.some(p => p.toLowerCase().includes(searchQuery));
+                const matchesCategory = categoryFilter === "all" || q.category === categoryFilter;
+                const matchesStatus = statusFilter === "all" || q.status === statusFilter;
+                
+                if (matchesSearch && matchesCategory && matchesStatus) {
+                    const row = document.createElement("tr");
+                    row.className = "table-row";
+                    row.id = `row-${q.id}`;
+                    
+                    // Create phrasing dots
+                    let dotsHtml = "";
+                    q.scores.forEach(score => {
+                        dotsHtml += `<div class="dot ${score === 1.0 ? 'dot-pass' : 'dot-fail'}"></div>`;
+                    });
+
+                    let statusClass = "status-sensitive";
+                    if (q.status === "Robust Pass") statusClass = "status-robust-pass";
+                    if (q.status === "Robust Fail") statusClass = "status-robust-fail";
+
+                    row.innerHTML = `
+                        <td><strong>${q.id}</strong></td>
+                        <td>${q.category}</td>
+                        <td>${q.difficulty}</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="phrasing-check-dots">${dotsHtml}</div>
+                                <span style="font-size: 0.8rem; color: var(--text-secondary)">(${q.scores.filter(s => s === 1.0).length}/3)</span>
+                            </div>
+                        </td>
+                        <td style="font-family: monospace; font-weight: 600;">${q.phrasing_sensitivity.toFixed(2)}</td>
+                        <td><span class="badge-status ${statusClass}">${q.status}</span></td>
+                    `;
+                    
+                    row.onclick = () => toggleDetails(q.id);
+                    tbody.appendChild(row);
+
+                    // Create detail row
+                    const detailRow = document.createElement("tr");
+                    detailRow.className = "details-row";
+                    detailRow.id = `details-${q.id}`;
+                    
+                    let detailsHtml = `
+                        <td colspan="6">
+                            <div class="details-container">
+                                <div class="correct-answer-banner">
+                                    <strong>Ground Truth:</strong> ${q.correct_answer}
+                                </div>
+                                <div class="details-grid">
+                    `;
+
+                    const phrasingNames = ["Direct (P1)", "Embedded (P2)", "Alternative (P3)"];
+                    for(let i=0; i<3; i++) {
+                        const scoreLabel = q.scores[i] === 1.0 ? '<span style="color: var(--success)">PASS</span>' : '<span style="color: var(--danger)">FAIL</span>';
+                        detailsHtml += `
+                            <div class="phrasing-detail-box">
+                                <h5><span>${phrasingNames[i]}</span> <span>${scoreLabel}</span></h5>
+                                <div class="prompt-text">"${q.phrasings[i]}"</div>
+                                <div class="response-text">${escapeHtml(q.responses[i])}</div>
+                                <div class="reasoning-text"><strong>Scoring:</strong> ${escapeHtml(q.reasonings[i])}</div>
+                            </div>
+                        `;
+                    }
+
+                    detailsHtml += `
+                                </div>
+                            </div>
+                        </td>
+                    `;
+                    detailRow.innerHTML = detailsHtml;
+                    tbody.appendChild(detailRow);
+                }
+            });
+        }
+
+        function toggleDetails(id) {
+            const detailRow = document.getElementById(`details-${id}`);
+            const isVisible = detailRow.style.display === "table-row";
+            
+            // Close all first
+            document.querySelectorAll(".details-row").forEach(el => el.style.display = "none");
+            
+            if (!isVisible) {
+                detailRow.style.display = "table-row";
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Add listeners
+        document.getElementById("search").oninput = renderTable;
+        document.getElementById("filter-category").onchange = renderTable;
+        document.getElementById("filter-status").onchange = renderTable;
+
+        // Initialize table
+        renderTable();
+
+        // --- Charts Implementation ---
+        
+        // 1. Category Chart
+        const categories = Object.keys(data.category_stats);
+        const catAccuracies = categories.map(cat => {
+            const stat = data.category_stats[cat];
+            return (stat.passed / stat.total) * 100;
+        });
+
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'bar',
+            data: {
+                labels: categories,
+                datasets: [{
+                    label: 'Accuracy %',
+                    data: catAccuracies,
+                    backgroundColor: 'rgba(99, 102, 241, 0.6)',
+                    borderColor: 'rgb(99, 102, 241)',
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: { color: '#94a3b8' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#94a3b8' }
+                    }
+                }
+            }
+        });
+
+        // 2. Phrasing Chart
+        new Chart(document.getElementById('phrasingChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Direct (P1)', 'Embedded (P2)', 'Alternative (P3)'],
+                datasets: [{
+                    data: data.phrasing_accs,
+                    backgroundColor: [
+                        'rgba(168, 85, 247, 0.6)',
+                        'rgba(99, 102, 241, 0.6)',
+                        'rgba(236, 72, 153, 0.6)'
+                    ],
+                    borderColor: [
+                        'rgb(168, 85, 247)',
+                        'rgb(99, 102, 241)',
+                        'rgb(236, 72, 153)'
+                    ],
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: { color: '#94a3b8' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#94a3b8' }
+                    }
+                }
+            }
+        });
+
+        // 3. Robustness Chart (Doughnut)
+        new Chart(document.getElementById('robustnessChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Robust Pass', 'Sensitive', 'Robust Fail'],
+                datasets: [{
+                    data: [data.robust_pass, data.sensitive, data.robust_fail],
+                    backgroundColor: [
+                        'rgba(16, 185, 129, 0.6)',
+                        'rgba(245, 158, 11, 0.6)',
+                        'rgba(239, 68, 68, 0.6)'
+                    ],
+                    borderColor: [
+                        'rgb(16, 185, 129)',
+                        'rgb(245, 158, 11)',
+                        'rgb(239, 68, 68)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#94a3b8', boxWidth: 12, padding: 15 }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

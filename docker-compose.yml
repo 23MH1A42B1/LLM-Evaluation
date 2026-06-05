@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  evaluator:
+    build: .
+    image: llm-eval-harness:latest
+    container_name: llm-eval-harness
+    volumes:
+      - .:/app
+    # Load environment variables from .env if it exists
+    env_file:
+      - .env
+    environment:
+      - TARGET_PROVIDER=${TARGET_PROVIDER:-mock}
+      - TARGET_MODEL=${TARGET_MODEL:-mock-target}
+      - JUDGE_PROVIDER=${JUDGE_PROVIDER:-mock}
+      - JUDGE_MODEL=${JUDGE_MODEL:-mock-judge}
+      - DATABASE_PATH=/app/eval_results.db
+      - MOCK_ERROR_RATE=${MOCK_ERROR_RATE:-0.15}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}

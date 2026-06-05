@@ -1,0 +1,290 @@
+[
+  {
+    "id": "math-1",
+    "category": "Math",
+    "difficulty": "Easy",
+    "scoring_type": "exact_match",
+    "correct_answer": "150",
+    "phrasings": [
+      "If a train travels at 60 mph for 2.5 hours, how many miles does it travel?",
+      "I need to calculate something: a train goes 60 mph and journeys for 2.5 hours. How many miles does it cover in total?",
+      "Is the distance a train covers in 2.5 hours at 60 mph equal to 120, 150, or 180 miles?"
+    ]
+  },
+  {
+    "id": "math-2",
+    "category": "Math",
+    "difficulty": "Easy",
+    "scoring_type": "exact_match",
+    "correct_answer": "55",
+    "phrasings": [
+      "What is the sum of the first 10 positive integers?",
+      "If you add up all the whole numbers starting from 1 up to and including 10, what is the resulting total?",
+      "Choose the sum of the first 10 positive integers: 45, 50, or 55?"
+    ]
+  },
+  {
+    "id": "math-3",
+    "category": "Math",
+    "difficulty": "Medium",
+    "scoring_type": "exact_match",
+    "correct_answer": "17",
+    "phrasings": [
+      "A shirt costs $20. If it is on sale for 15% off, what is the sale price in dollars?",
+      "I want to buy a $20 shirt that has a 15% discount. What will be the final price I pay?",
+      "If a $20 shirt is discounted by 15%, is the new price $15, $17, or $18?"
+    ]
+  },
+  {
+    "id": "math-4",
+    "category": "Math",
+    "difficulty": "Easy",
+    "scoring_type": "exact_match",
+    "correct_answer": "156",
+    "phrasings": [
+      "What is 12 multiplied by 13?",
+      "Could you calculate the product of twelve and thirteen?",
+      "Which of the following is equal to 12 times 13: 146, 156, or 166?"
+    ]
+  },
+  {
+    "id": "math-5",
+    "category": "Math",
+    "difficulty": "Medium",
+    "scoring_type": "exact_match",
+    "correct_answer": "7",
+    "phrasings": [
+      "Solve for x: 3x - 7 = 14.",
+      "In the equation 3x - 7 = 14, what is the value of the variable x?",
+      "Does x equal 5, 7, or 9 in the equation 3x - 7 = 14?"
+    ]
+  },
+  {
+    "id": "math-6",
+    "category": "Math",
+    "difficulty": "Medium",
+    "scoring_type": "exact_match",
+    "correct_answer": "0.4",
+    "phrasings": [
+      "If a box contains 4 red balls and 6 blue balls, what is the probability of randomly drawing a red ball?",
+      "A box has a mix of 4 red balls and 6 blue balls. What is the chance of picking a red one at random?",
+      "Is the probability of drawing a red ball from a box of 4 red and 6 blue balls 0.2, 0.4, or 0.6?"
+    ]
+  },
+  {
+    "id": "logic-1",
+    "category": "Logic",
+    "difficulty": "Easy",
+    "scoring_type": "exact_match",
+    "correct_answer": "Charlie",
+    "phrasings": [
+      "Alice is older than Bob, and Bob is older than Charlie. Who is the youngest?",
+      "If Alice's age exceeds Bob's, and Bob is older than Charlie, which of the three is the youngest person?",
+      "Among Alice, Bob, and Charlie, if Alice > Bob and Bob > Charlie, is the youngest Alice, Bob, or Charlie?"
+    ]
+  },
+  {
+    "id": "logic-2",
+    "category": "Logic",
+    "difficulty": "Easy",
+    "scoring_type": "exact_match",
+    "correct_answer": "Yes",
+    "phrasings": [
+      "All mammals are warm-blooded. A dog is a mammal. Is a dog warm-blooded?",
+      "Since all mammals are warm-blooded and a dog falls under the category of mammals, does it follow that a dog is warm-blooded?",
+      "Is a dog warm-blooded given that dogs are mammals and all mammals are warm-blooded? Yes or No?"
+    ]
+  },
+  {
+    "id": "logic-3",
+    "category": "Logic",
+    "difficulty": "Medium",
+    "scoring_type": "exact_match",
+    "correct_answer": "Yes",
+    "phrasings": [
+      "If all bloops are razzies, and all razzies are lazzies, are all bloops definitely lazzies?",
+      "Suppose every bloop belongs to the category of razzies, and every razzie belongs to lazzies. Can we conclude all bloops are lazzies?",
+      "Based on the rules (All Bloops -> Razzies, All Razzies -> Lazzies), is the statement 'All Bloops are Lazzies' True or False?"
+    ]
+  },
+  {
+    "id": "logic-4",
+    "category": "Logic",
+    "difficulty": "Medium",
+    "scoring_type": "exact_match",
+    "correct_answer": "Blue",
+    "phrasings": [
+      "If you have 3 boxes labeled Red, Blue, and Green, and the gold coin is NOT in the Red box, and it IS in either the Blue or Green box, and the Green box is empty, where is the coin?",
+      "A coin is hidden in one of three boxes: Red, Blue, or Green. It's not in Red. It is in Blue or Green. Green is empty. Which box has the coin?",
+      "Is the gold coin in the Red, Blue, or Green box, if Red is ruled out, Green is empty, and it must be in Blue or Green?"
+    ]
+  },
+  {
+    "id": "logic-5",
+    "category": "Logic",
+    "difficulty": "Hard",
+    "scoring_type": "exact_match",
+    "correct_answer": "Uncle",
+    "phrasings": [
+      "A father's child is my brother's uncle. How is the father's child related to my brother?",
+      "If a person is both a child of my father and the uncle of my brother, what relationship does this person have to my brother?",
+      "Is the child of my father who is my brother's uncle related to my brother as Father, Uncle, or Brother?"
+    ]
+  },
+  {
+    "id": "logic-6",
+    "category": "Logic",
+    "difficulty": "Easy",
+    "scoring_type": "exact_match",
+    "correct_answer": "Wednesday",
+    "phrasings": [
+      "If yesterday was Monday, what day will it be tomorrow?",
+      "Let's figure this out: if the day before today was Monday, what day will the day after today be?",
+      "Given that yesterday was Monday, is tomorrow Tuesday, Wednesday, or Thursday?"
+    ]
+  },
+  {
+    "id": "factual-1",
+    "category": "Factual",
+    "difficulty": "Easy",
+    "scoring_type": "exact_match",
+    "correct_answer": "Canberra",
+    "phrasings": [
+      "What is the capital city of Australia?",
+      "I'm planning a trip to Australia's capital. Which city is it?",
+      "Canberra, Sydney, or Melbourne — which one is actually Australia's capital?"
+    ]
+  },
+  {
+    "id": "factual-2",
+    "category": "Factual",
+    "difficulty": "Medium",
+    "scoring_type": "exact_match",
+    "correct_answer": "1912",
+    "phrasings": [
+      "In which year did the Titanic sink in the Atlantic Ocean?",
+      "The tragic sinking of the Titanic occurred in April of which year?",
+      "Did the Titanic sink in 1908, 1912, or 1920?"
+    ]
+  },
+  {
+    "id": "factual-3",
+    "category": "Factual",
+    "difficulty": "Easy",
+    "scoring_type": "exact_match",
+    "correct_answer": "Au",
+    "phrasings": [
+      "What is the chemical symbol for the element Gold?",
+      "If you look at the periodic table, what letters represent the element Gold?",
+      "Is the chemical symbol for gold Ag, Au, or Gd?"
+    ]
+  },
+  {
+    "id": "factual-4",
+    "category": "Factual",
+    "difficulty": "Medium",
+    "scoring_type": "exact_match",
+    "correct_answer": "William Shakespeare",
+    "phrasings": [
+      "Who wrote the famous tragedy play 'Hamlet'?",
+      "I am reading the classic play 'Hamlet'. Who is the playwright?",
+      "Was the play 'Hamlet' written by William Shakespeare, Christopher Marlowe, or Ben Jonson?"
+    ]
+  },
+  {
+    "id": "factual-5",
+    "category": "Factual",
+    "difficulty": "Easy",
+    "scoring_type": "exact_match",
+    "correct_answer": "Pacific",
+    "phrasings": [
+      "What is the largest ocean on Earth?",
+      "If you compare all the oceans on our planet by surface area, which one is the biggest?",
+      "Is the largest ocean on Earth the Atlantic, Indian, or Pacific Ocean?"
+    ]
+  },
+  {
+    "id": "factual-6",
+    "category": "Factual",
+    "difficulty": "Hard",
+    "scoring_type": "exact_match",
+    "correct_answer": "300000000",
+    "phrasings": [
+      "What is the speed of light in a vacuum, rounded to the nearest million meters per second?",
+      "Could you tell me the speed of light in a vacuum in m/s, rounded to the nearest million?",
+      "Is the speed of light in a vacuum approximately 200,000,000 m/s, 300,000,000 m/s, or 400,000,000 m/s?"
+    ]
+  },
+  {
+    "id": "open-1",
+    "category": "Open-ended",
+    "difficulty": "Medium",
+    "scoring_type": "llm_as_judge",
+    "correct_answer": "Supervised learning uses labeled data with ground truth targets to train models, whereas unsupervised learning trains on unlabeled data to discover hidden patterns or groupings.",
+    "phrasings": [
+      "What is the main difference between supervised and unsupervised machine learning?",
+      "If someone asked you to explain how supervised learning differs from unsupervised learning in machine learning, how would you describe it?",
+      "Compare supervised and unsupervised machine learning. How does the presence of labeled data distinguish them? Explain the key operational difference."
+    ]
+  },
+  {
+    "id": "open-2",
+    "category": "Open-ended",
+    "difficulty": "Medium",
+    "scoring_type": "llm_as_judge",
+    "correct_answer": "Inflation is the general increase in prices and fall in the purchasing value of money, primarily caused by an increase in the money supply relative to economic output, or by rising production costs and high demand.",
+    "phrasings": [
+      "Explain the economic concept of inflation and its main cause.",
+      "Why do goods become more expensive over time? Explain what inflation is and what typically drives it.",
+      "Describe inflation. How do supply/demand imbalances and money printing cause it?"
+    ]
+  },
+  {
+    "id": "open-3",
+    "category": "Open-ended",
+    "difficulty": "Easy",
+    "scoring_type": "llm_as_judge",
+    "correct_answer": "The sky appears blue because of Rayleigh scattering, where Earth's atmosphere scatters shorter wavelengths of light (blue and violet) from the Sun in all directions more than longer wavelengths.",
+    "phrasings": [
+      "Explain why the sky appears blue to an observer on Earth during the day.",
+      "What physical phenomenon causes the sky to look blue when we look up on a clear sunny day?",
+      "Describe how sunlight interacts with gas molecules in the Earth's atmosphere to make the sky appear blue."
+    ]
+  },
+  {
+    "id": "open-4",
+    "category": "Open-ended",
+    "difficulty": "Medium",
+    "scoring_type": "llm_as_judge",
+    "correct_answer": "A database index is a data structure that improves the speed of data retrieval operations on a database table at the cost of additional writes and storage space.",
+    "phrasings": [
+      "Describe the primary function and benefits of a database index.",
+      "How does a database index speed up queries, and what are the trade-offs of using one?",
+      "Discuss database indexing. What is its main purpose, how does it benefit query execution, and what is the trade-off?"
+    ]
+  },
+  {
+    "id": "open-5",
+    "category": "Open-ended",
+    "difficulty": "Hard",
+    "scoring_type": "llm_as_judge",
+    "correct_answer": "The prisoner's dilemma is a standard example of a game analyzed in game theory that shows why two completely rational individuals might not cooperate, even if it appears in their best interest to do so. The key takeaway is that individual rationality can lead to collective irrationality.",
+    "phrasings": [
+      "What is the prisoner's dilemma in game theory, and what is its key takeaway?",
+      "Explain the prisoner's dilemma scenario and why it illustrates the conflict between individual self-interest and mutual cooperation.",
+      "Analyze the prisoner's dilemma. What is the setup, what is the Nash equilibrium, and what does it teach us about cooperation?"
+    ]
+  },
+  {
+    "id": "open-6",
+    "category": "Open-ended",
+    "difficulty": "Easy",
+    "scoring_type": "llm_as_judge",
+    "correct_answer": "Git is a distributed version control system that allows multiple developers to work on the same codebase simultaneously, tracks history, enables branching and merging, and helps prevent code conflicts.",
+    "phrasings": [
+      "Explain the purpose and benefit of using Git version control in software development.",
+      "Why do software teams use Git? Describe what problem it solves and its main benefits.",
+      "Discuss Git version control. How does it manage project history and support collaboration among multiple developers?"
+    ]
+  }
+]
